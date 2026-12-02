@@ -67,17 +67,19 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Allow CORS preflight OPTIONS requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // Public auth endpoints
+                // Public auth endpoints (Admin OTP login)
                 .requestMatchers("/api/v1/auth/**").permitAll()
-                // Public developer listing — no auth required
+                // Public developer listing & details — no auth required
                 .requestMatchers("/api/v1/developers/**").permitAll()
-                // Swagger / OpenAPI docs
-//                .requestMatchers(SWAGGER_WHITELIST).permitAll()
-                // Actuator health (optional, useful for container probes)
-                .requestMatchers("/actuator/health").permitAll()
-                // Admin endpoints — ADMIN role only (method-level @PreAuthorize also enforced)
+                // Public land submission (Anyone can submit from hero/popup without login)
+                .requestMatchers(HttpMethod.POST, "/api/v1/lands").permitAll()
+                // All other land operations (viewing, listing, details) — strictly ADMIN role only!
+                .requestMatchers("/api/v1/lands/**").hasRole("ADMIN")
+                // Admin platform endpoints — strictly ADMIN role only
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                // Everything else also requires authentication (fail-safe default)
+                // Actuator health
+                .requestMatchers("/actuator/health").permitAll()
+                // Everything else requires authentication
                 .anyRequest().authenticated()
             )
 

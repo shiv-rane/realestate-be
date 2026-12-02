@@ -69,21 +69,6 @@ public record UpdateLandParcelRequest(
 
     @DecimalMin(value = "0.0", message = "Revenue share cannot be negative")
     @DecimalMax(value = "100.0", message = "Revenue share cannot exceed 100%")
-    Double expectedRevenueSharePercentage,
-
-    OwnershipType ownershipType,
-
-    Boolean hasClearTitle,
-
-    Boolean isLitigationFree,
-
-    @Size(max = 255, message = "Agency name must not exceed 255 characters")
-    String agencyName,
-
-    @DecimalMin(value = "0.0", message = "Brokerage cannot be negative")
-    @DecimalMax(value = "100.0", message = "Brokerage cannot exceed 100%")
-    Double brokeragePercentage,
-
-    String description
+    Double expectedRevenueSharePercentage
 
 ) {}

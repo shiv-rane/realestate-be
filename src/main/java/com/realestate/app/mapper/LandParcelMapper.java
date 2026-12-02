@@ -15,8 +15,16 @@ import org.springframework.stereotype.Component;
 public class LandParcelMapper {
 
     public LandParcel toEntity(CreateLandParcelRequest request, User user) {
+        String contactName = request.contactName() != null ? request.contactName() : (user != null ? user.getName() : null);
+        String contactEmail = request.contactEmail() != null ? request.contactEmail() : (user != null ? user.getEmail() : null);
+        String userType = request.userType() != null ? request.userType() : (user != null ? user.getRole().name() : null);
+
         return LandParcel.builder()
             .submittedBy(user)
+            .contactName(contactName)
+            .contactPhone(request.contactPhone())
+            .contactEmail(contactEmail)
+            .userType(userType)
             .title(request.title())
             .city(request.city())
             .sector(request.sector())
@@ -37,12 +45,6 @@ public class LandParcelMapper {
             .pricePerUnit(request.pricePerUnit())
             .isPriceNegotiable(request.isPriceNegotiable() != null ? request.isPriceNegotiable() : true)
             .expectedRevenueSharePercentage(request.expectedRevenueSharePercentage())
-            .ownershipType(request.ownershipType())
-            .hasClearTitle(request.hasClearTitle() != null ? request.hasClearTitle() : true)
-            .isLitigationFree(request.isLitigationFree() != null ? request.isLitigationFree() : true)
-            .agencyName(request.agencyName())
-            .brokeragePercentage(request.brokeragePercentage())
-            .description(request.description())
             .status(LandStatus.PENDING_REVIEW)
             .build();
     }
@@ -70,16 +72,6 @@ public class LandParcelMapper {
             parcel.setIsPriceNegotiable(request.isPriceNegotiable());
         }
         parcel.setExpectedRevenueSharePercentage(request.expectedRevenueSharePercentage());
-        parcel.setOwnershipType(request.ownershipType());
-        if (request.hasClearTitle() != null) {
-            parcel.setHasClearTitle(request.hasClearTitle());
-        }
-        if (request.isLitigationFree() != null) {
-            parcel.setIsLitigationFree(request.isLitigationFree());
-        }
-        parcel.setAgencyName(request.agencyName());
-        parcel.setBrokeragePercentage(request.brokeragePercentage());
-        parcel.setDescription(request.description());
     }
 
     public LandParcelResponse toResponse(LandParcel parcel) {
@@ -96,6 +88,10 @@ public class LandParcelMapper {
         return new LandParcelResponse(
             parcel.getId(),
             submitterInfo,
+            parcel.getContactName(),
+            parcel.getContactPhone(),
+            parcel.getContactEmail(),
+            parcel.getUserType(),
             parcel.getTitle(),
             parcel.getCity(),
             parcel.getSector(),
@@ -116,12 +112,6 @@ public class LandParcelMapper {
             parcel.getPricePerUnit(),
             parcel.getIsPriceNegotiable(),
             parcel.getExpectedRevenueSharePercentage(),
-            parcel.getOwnershipType(),
-            parcel.getHasClearTitle(),
-            parcel.getIsLitigationFree(),
-            parcel.getAgencyName(),
-            parcel.getBrokeragePercentage(),
-            parcel.getDescription(),
             parcel.getStatus(),
             parcel.getAdminNotes(),
             parcel.getCreatedAt(),

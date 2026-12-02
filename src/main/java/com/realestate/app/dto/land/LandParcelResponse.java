@@ -16,6 +16,12 @@ public record LandParcelResponse(
     // Submitter info
     SubmitterInfo submittedBy,
 
+    // Direct contact info (for no-login submissions)
+    String contactName,
+    String contactPhone,
+    String contactEmail,
+    String userType,
+
     // Location
     String title,
     String city,
@@ -44,17 +50,7 @@ public record LandParcelResponse(
     Boolean isPriceNegotiable,
     Double expectedRevenueSharePercentage,
 
-    // Legal
-    OwnershipType ownershipType,
-    Boolean hasClearTitle,
-    Boolean isLitigationFree,
-
-    // Agent specifics
-    String agencyName,
-    Double brokeragePercentage,
-
     // Status & Notes
-    String description,
     LandStatus status,
     String adminNotes,
 

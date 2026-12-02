@@ -71,19 +71,17 @@ public record CreateLandParcelRequest(
     @DecimalMax(value = "100.0", message = "Revenue share cannot exceed 100%")
     Double expectedRevenueSharePercentage,
 
-    OwnershipType ownershipType,
+    // Direct contact info (for no-login submissions)
+    @Size(max = 255, message = "Contact name must not exceed 255 characters")
+    String contactName,
 
-    Boolean hasClearTitle,
+    @Size(max = 20, message = "Contact phone must not exceed 20 characters")
+    String contactPhone,
 
-    Boolean isLitigationFree,
+    @Size(max = 255, message = "Contact email must not exceed 255 characters")
+    String contactEmail,
 
-    @Size(max = 255, message = "Agency name must not exceed 255 characters")
-    String agencyName,
-
-    @DecimalMin(value = "0.0", message = "Brokerage cannot be negative")
-    @DecimalMax(value = "100.0", message = "Brokerage cannot exceed 100%")
-    Double brokeragePercentage,
-
-    String description
+    @Size(max = 50, message = "User type must not exceed 50 characters")
+    String userType
 
 ) {}

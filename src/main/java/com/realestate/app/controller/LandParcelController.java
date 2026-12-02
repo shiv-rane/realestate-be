@@ -42,35 +42,33 @@ public class LandParcelController {
     }
 
     // -------------------------------------------------------
-    // POST /api/v1/lands (Submit Land Info)
+    // POST /api/v1/lands (Submit Land Info - Public / No Login Required)
     // -------------------------------------------------------
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('OWNER', 'AGENT', 'ADMIN')")
     @Operation(
         summary = "Submit Land Information",
-        description = "Allows a logged-in Landowner or Agent to submit a new land parcel with location, dimension, and commercial details."
+        description = "Public endpoint: Allows anyone (landowner, broker, agent, or visitor) to submit a new land parcel with contact details without logging in."
     )
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Land parcel submitted successfully",
             content = @Content(schema = @Schema(implementation = LandParcelResponse.class))),
-        @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content),
-        @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
+        @ApiResponse(responseCode = "400", description = "Validation failed", content = @Content)
     })
     public ResponseEntity<LandParcelResponse> submitLand(
             @Valid @RequestBody CreateLandParcelRequest request,
             Authentication authentication) {
-        UUID userId = UUID.fromString(authentication.getName());
+        UUID userId = extractUserIdSafely(authentication);
         LandParcelResponse response = landParcelService.createLandParcel(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     // -------------------------------------------------------
-    // GET /api/v1/lands/my-parcels (View Submitted Lands)
+    // GET /api/v1/lands/my-parcels (View Submitted Lands - Admin Only)
     // -------------------------------------------------------
 
     @GetMapping("/my-parcels")
-    @PreAuthorize("hasAnyRole('OWNER', 'AGENT', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
         summary = "Get My Submitted Land Parcels",
         description = "Returns all land parcels submitted by the currently authenticated user."
@@ -83,14 +81,14 @@ public class LandParcelController {
     }
 
     // -------------------------------------------------------
-    // GET /api/v1/lands/{id} (Get Parcel Details)
+    // GET /api/v1/lands/{id} (Get Parcel Details - Admin Only)
     // -------------------------------------------------------
 
     @GetMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
         summary = "Get Land Parcel by ID",
-        description = "Fetches complete details of a land parcel."
+        description = "Fetches complete details of a land parcel. Only accessible by admin."
     )
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Land parcel found",
@@ -100,22 +98,22 @@ public class LandParcelController {
     public ResponseEntity<LandParcelResponse> getParcelById(
             @PathVariable UUID id,
             Authentication authentication) {
-        UUID userId = UUID.fromString(authentication.getName());
-        boolean isAdmin = authentication.getAuthorities().stream()
+        UUID userId = extractUserIdSafely(authentication);
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
             .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
         return ResponseEntity.ok(landParcelService.getLandParcelById(id, userId, isAdmin));
     }
 
     // -------------------------------------------------------
-    // PUT /api/v1/lands/{id} (Update Land Info)
+    // PUT /api/v1/lands/{id} (Update Land Info - Admin Only)
     // -------------------------------------------------------
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER', 'AGENT', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
         summary = "Update Land Parcel",
-        description = "Updates land parcel details. Only the submitter or an admin can update."
+        description = "Updates land parcel details. Only accessible by admin."
     )
     public ResponseEntity<LandParcelResponse> updateParcel(
             @PathVariable UUID id,
@@ -129,14 +127,14 @@ public class LandParcelController {
     }
 
     // -------------------------------------------------------
-    // DELETE /api/v1/lands/{id}
+    // DELETE /api/v1/lands/{id} (Delete Land Parcel - Admin Only)
     // -------------------------------------------------------
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('OWNER', 'AGENT', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
         summary = "Delete Land Parcel",
-        description = "Deletes a land parcel. Only the submitter or an admin can delete."
+        description = "Deletes a land parcel. Only accessible by admin."
     )
     public ResponseEntity<Void> deleteParcel(
             @PathVariable UUID id,
@@ -150,19 +148,29 @@ public class LandParcelController {
     }
 
     // -------------------------------------------------------
-    // GET /api/v1/lands/verified (Marketplace Listing)
+    // GET /api/v1/lands/verified (Marketplace Listing - Admin Only)
     // -------------------------------------------------------
 
     @GetMapping("/verified")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
         summary = "Browse Verified Land Parcels",
-        description = "Allows developers and users to view verified land opportunities across cities and zoning types."
+        description = "Admin-only endpoint: View verified land opportunities across cities and zoning types."
     )
     public ResponseEntity<List<LandParcelResponse>> listVerifiedParcels(
             @RequestParam(required = false) String city,
             @RequestParam(required = false) LandCategory zoning) {
         return ResponseEntity.ok(landParcelService.listPublicVerifiedParcels(city, zoning));
+    }
+
+    private UUID extractUserIdSafely(Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getPrincipal())) {
+            try {
+                return UUID.fromString(authentication.getName());
+            } catch (Exception ignored) {}
+        }
+        return null;
     }
 
     // -------------------------------------------------------

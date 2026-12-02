@@ -45,16 +45,18 @@ public class LandParcelServiceImpl implements LandParcelService {
     @Override
     @Transactional
     public LandParcelResponse createLandParcel(UUID userId, CreateLandParcelRequest request) {
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new EntityNotFoundException("User", userId));
-
-        if (user.getRole() == UserRole.DEVELOPER) {
-            throw new BusinessRuleException("DEVELOPER accounts cannot submit land parcels.");
+        User user = null;
+        if (userId != null) {
+            user = userRepository.findById(userId).orElse(null);
+            if (user != null && user.getRole() == UserRole.DEVELOPER) {
+                throw new BusinessRuleException("DEVELOPER accounts cannot submit land parcels.");
+            }
         }
 
         LandParcel parcel = landParcelMapper.toEntity(request, user);
         LandParcel saved = landParcelRepository.save(parcel);
-        log.info("Land parcel submitted by user [{}] with id [{}]", userId, saved.getId());
+        log.info("Land parcel submitted with id [{}] by contact [{}] (user: [{}])",
+                saved.getId(), parcel.getContactName(), userId);
 
         return landParcelMapper.toResponse(saved);
     }
@@ -75,7 +77,7 @@ public class LandParcelServiceImpl implements LandParcelService {
             .orElseThrow(() -> new EntityNotFoundException("LandParcel", parcelId));
 
         // Anyone can view if it's VERIFIED, or if current user is owner or admin
-        boolean isCreator = parcel.getSubmittedBy() != null && parcel.getSubmittedBy().getId().equals(currentUserId);
+        boolean isCreator = currentUserId != null && parcel.getSubmittedBy() != null && parcel.getSubmittedBy().getId().equals(currentUserId);
         if (!isAdmin && !isCreator && parcel.getStatus() != LandStatus.VERIFIED) {
             throw new BusinessRuleException("You do not have permission to view this pending land parcel.");
         }

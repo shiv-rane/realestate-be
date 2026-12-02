@@ -38,9 +38,23 @@ public class LandParcel {
     // ── Submitter / Owner Relationship ─────────────────────────────────────────
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false,
+    @JoinColumn(name = "user_id", nullable = true,
         foreignKey = @ForeignKey(name = "fk_land_user"))
     private User submittedBy;
+
+    // ── Direct Contact Details (for no-login submissions) ──────────────────────
+
+    @Column(name = "contact_name", length = 255)
+    private String contactName;
+
+    @Column(name = "contact_phone", length = 20)
+    private String contactPhone;
+
+    @Column(name = "contact_email", length = 255)
+    private String contactEmail;
+
+    @Column(name = "user_type", length = 50)
+    private String userType;
 
     // ── Location Details ───────────────────────────────────────────────────────
 
@@ -129,32 +143,7 @@ public class LandParcel {
     @Column(name = "expected_revenue_share_percentage")
     private Double expectedRevenueSharePercentage;
 
-    // ── Legal & Title Status ──────────────────────────────────────────────────
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "ownership_type", length = 30)
-    private OwnershipType ownershipType;
-
-    @Column(name = "has_clear_title", nullable = false)
-    @Builder.Default
-    private Boolean hasClearTitle = true;
-
-    @Column(name = "is_litigation_free", nullable = false)
-    @Builder.Default
-    private Boolean isLitigationFree = true;
-
-    // ── Agent Specifics (if submitted by AGENT) ───────────────────────────────
-
-    @Column(name = "agency_name", length = 255)
-    private String agencyName;
-
-    @Column(name = "brokerage_percentage")
-    private Double brokeragePercentage;
-
-    // ── Descriptive & Review Lifecycle ────────────────────────────────────────
-
-    @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
+    // ── Review Lifecycle ──────────────────────────────────────────────────────
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 30)
